@@ -251,6 +251,9 @@
     { id: 'pilote', n: 'École de pilotes de ligne', yrs: 3, sel: 15.5, fee: 0, req: ['sci', 'num', 'bio', 'sti2d'], lvl: 4, sk: { sciences: 4, langues: 5 }, minH: 70 },
     { id: 'police', n: 'École de police', yrs: 1, sel: 10.5, fee: 0, req: [], lvl: 2, sk: { sport: 5, eloquence: 2 }, min: { sport: 25 }, clean: 1 },
     { id: 'pompier', n: 'Formation de sapeur-pompier', yrs: 1, sel: 9.5, fee: 0, req: [], lvl: 2, sk: { sport: 7 }, min: { sport: 35 }, minH: 55 },
+    { id: 'flemme-ecole', n: 'École de la Flemme', yrs: 2, sel: 6, fee: 0, req: [], lvl: 3, sk: {}, lazy: 1, nobac: 1, next: 'flemme-univ' },
+    { id: 'flemme-univ', n: 'Université de la Flemme', yrs: 3, sel: 8, fee: 90, req: [], lvl: 4, sk: {}, lazy: 1, next: 'flemme-doc' },
+    { id: 'flemme-doc', n: 'Doctorat de la Flemme (thèse jamais commencée)', yrs: 4, sel: 11, fee: 0, req: [], lvl: 6, sk: {}, lazy: 1, hidden: 1 },
     { id: 'armee', n: 'Engagement dans l’armée', yrs: 1, sel: 7, fee: 0, req: [], lvl: 2, sk: { sport: 7, bricolage: 2 }, minH: 50, clean: 1 },
     { id: 'cap-cuisine', n: 'CAP cuisine', yrs: 2, sel: 0, fee: 0, req: [], lvl: 1, sk: { cuisine: 8 } },
     { id: 'cap-coiffure', n: 'CAP coiffure', yrs: 2, sel: 0, fee: 0, req: [], lvl: 1, sk: { art: 4, eloquence: 2 } },
@@ -333,6 +336,7 @@
     { id: 'animtv', n: 'Animateur|Animatrice télé', cat: 'star', sal: 45000, stress: 1, vis: 1, req: { age: [21, 75], cha: 55, sk: { eloquence: 55 } }, lv: ['Chroniqueur|Chroniqueuse', 'Animateur|Animatrice', 'Visage du 20 h', 'Légende du petit écran'] },
     { id: 'sportif', n: 'Sportif|Sportive pro', cat: 'star', sal: 40000, stress: 1, vis: 1, req: { age: [17, 36], sk: { sport: 85 }, h: 75 }, lv: ['Espoir régional', 'Pro', 'Sélection nationale', 'Champion·ne du monde'] },
     { id: 'politique', n: 'Élu|Élue', cat: 'star', sal: 20000, stress: 2, vis: 1, req: { age: [25, 85], lvl: 2, cha: 45, sk: { eloquence: 50 }, clean: 1 }, lv: ['Conseiller|Conseillère municipal·e', 'Maire', 'Député·e', 'Ministre', 'Président·e de la République'] },
+    { id: 'flemmard', n: 'Flemmard pro|Flemmarde pro', cat: 'diplome', sal: 19000, lazy: 1, req: { age: [18, 80], deg: ['flemme-ecole', 'flemme-univ', 'flemme-doc'] }, lv: ['Faignant|Faignante', 'Pantouflard|Pantouflarde', 'Chef|Cheffe de la Flemme', 'Flemme de section', 'Flemme d’équipe', 'Patron indépendant de la Flemme|Patronne indépendante de la Flemme'] },
     { id: 'astronaute', n: 'Astronaute', cat: 'star', sal: 75000, stress: 2, vis: 1, rare: 1, req: { age: [27, 48], deg: ['inge', 'medecine', 'pilote'], h: 80, sk: { sport: 60, sciences: 60, langues: 50 } }, lv: ['Candidat·e astronaute', 'Astronaute', 'Commandant·e de mission', 'Premier pas sur Mars'] }
   ];
   D.job = function (id) { return D.JOBS.find(function (j) { return j.id === id; }); };
@@ -468,6 +472,7 @@
     { id: 'dynastie', n: 'Dynastie', d: 'Jouer la 3e génération d’une même famille.', xp: 100 },
     { id: 'animaux', n: 'Arche de Noé', d: 'Avoir 3 animaux en même temps.', xp: 30 },
     { id: 'mars', n: 'Martien·ne', d: 'Partir sur Mars.', xp: 150 },
+    { id: 'flemme', n: 'Majesté de la Flemme', d: 'Devenir Patron·ne indépendant·e de la Flemme.', xp: 100 },
     { id: 'relaxe', n: 'Innocent·e (officiellement)', d: 'Être relaxé·e au tribunal.', xp: 60 },
     { id: 'perpet', n: 'Pour toujours', d: 'Être condamné·e à perpétuité.', xp: 80 },
     { id: 'evade', n: 'La grande évasion', d: 'S’évader de prison.', xp: 90 },

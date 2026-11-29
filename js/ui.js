@@ -452,6 +452,7 @@
     const job = p.job ? G.jobLabel(p.job, sex) : '';
     h += '<div class="pHero">' + UI.pic(p) + '<div><h3>' + esc(p.first) + ' ' + esc(p.last || '') + '</h3><p>' + esc(L.relName(p)) + ' · ' + ageTxt(p.age) + (p.alive ? '' : ' · ' + L.gx('décédé', 'décédée', sex)) + '</p>' + (p.rel !== 'pet' ? '<p>' + esc(L.gs(p.nt, sex)) + (job ? ' · ' + esc(job) : '') + '</p>' : '') + '</div></div>';
     if (!p.alive) return h + '<p class="hint">Parti' + (sex === 'F' ? 'e' : '') + ' en ' + (p.dy || '?') + '. Tu penses encore à ' + (sex === 'F' ? 'elle' : 'lui') + ' parfois.</p>';
+    if (p.rel === 'pet') h += '<div class="list" style="margin-bottom:12px">' + actBtn('data-a="petrename" data-p="' + p.id + '"', 'Changer son nom', '', '', '✎') + '</div>';
     h += '<div class="card ink-c" style="margin-bottom:18px"><span class="mono" style="font-size:.82rem;color:var(--dim)">Relation</span><div class="bigNum"><b>' + Math.round(p.rq) + '</b><span>/100</span></div><div class="mbar"><i style="width:' + Math.round(p.rq) + '%"></i></div></div>';
     if (p.rel === 'enf' && p.kx && p.age < 18) h += kidCard(p);
     const done = G.isDone('p' + p.id);
@@ -681,6 +682,12 @@
       optHtml({ l: 'Non', sub: 'On repart de zéro' }, 1, 'data-a="keep" data-v="no"') +
       optHtml({ l: 'Toujours oui', sub: 'La question ne sera plus posée (modifiable dans le menu)' }, 2, 'data-a="keep" data-v="always"') +
       '</div></div>');
+  }
+  function petNameModal(id, pet) {
+    const d = D.pet(id);
+    if (!d) return;
+    openLayer('<div class="modal ink-g"><div class="mKick"><span>' + (pet ? 'NOUVEAU NOM' : 'ADOPTION') + '</span><span>' + esc(d.n.toUpperCase()) + '</span></div><div class="mIn"><h2>' + (pet ? 'Renommer ' + esc(pet.first) : 'Comment l’appelles-tu ?') + '</h2><div class="qIn"><label for="petIn">Prénom</label><div class="row"><input id="petIn" type="text" maxlength="24" autocomplete="off" value="' + esc(pet ? pet.first : L.pick(d.names)) + '"><button type="button" class="dice" data-a="petdice" data-id="' + id + '" aria-label="Un prénom au hasard">' + IC.dice + '</button></div></div></div><div class="mFoot"><button class="btn ghost small" data-a="close">Annuler</button><button class="btn" data-a="petok" data-id="' + id + '"' + (pet ? ' data-p="' + pet.id + '"' : '') + '>' + (pet ? 'Renommer' : 'Adopter · ' + L.money(d.price)) + '</button></div></div>');
+    const i = $('#petIn'); if (i) { i.focus({ preventScroll: true }); i.select(); }
   }
   function devCodeModal() {
     openLayer('<div class="modal ink-b"><div class="mKick"><span>ACCÈS RÉSERVÉ</span></div><div class="mIn"><h2>Code ?</h2><div class="qIn"><div class="row"><input id="devCode" type="password" autocomplete="off" maxlength="24" aria-label="Code"></div></div></div><div class="mFoot"><button class="btn ghost small" data-a="close">Annuler</button><button class="btn" data-a="devok">Entrer</button></div></div>');
@@ -1245,7 +1252,15 @@
     retire: function () { afterAct(A.retire()); },
     buy: function (ds) { afterAct(A.buy(ds.id)); },
     sell: function (ds) { if (G.apLeft() <= 0) return toast('Plus de temps', 'Tu as utilisé toutes tes actions de l’année.'); G.spend(); const res = G.sell(Number(ds.i)); if (res) { res.title = 'Vente'; G.afterAction(); } afterAct(res); },
-    adopt: function (ds) { afterAct(A.adopt(ds.id)); },
+    adopt: function (ds) { if (A.petWhy(ds.id) === '') petNameModal(ds.id, null); },
+    petrename: function (ds) { const p = G.byId(Number(ds.p)); if (p) petNameModal(p.sp, p); },
+    petdice: function (ds) { const i = $('#petIn'), d = D.pet(ds.id); if (i && d) { i.value = L.pick(d.names); i.focus(); } },
+    petok: function (ds) {
+      const i = $('#petIn'), nm = String(i ? i.value : '').replace(/[<>{}\[\]|@]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      closeLayer();
+      if (ds.p) { const p = G.byId(Number(ds.p)); if (p && nm) { const old = p.first; p.first = L.cap(nm); G.log('Ton animal ' + esc(old) + ' s’appelle désormais <b>' + esc(p.first) + '</b>.'); save(); UI.refresh(); } return; }
+      afterAct(A.adopt(ds.id, nm));
+    },
     adoptkid: function () { afterAct(A.adoptChild()); },
     move: function (ds) { afterAct(A.move(ds.id)); },
     permis: function () { afterAct(A.permis()); },
@@ -1297,6 +1312,7 @@
       if (e.key === 'Enter' && e.target && e.target.id === 'qIn') { e.preventDefault(); const b = $('#layer .opt[data-a="qopt"]'); if (b) b.click(); return; }
       if (e.key === 'Enter' && e.target && e.target.id === 'mIn') { e.preventDefault(); const b = $('#layer [data-a="motsave"]') || $('#layer .opt[data-a="qopt"][data-id="ok"]'); if (b) b.click(); return; }
       if (e.key === 'Enter' && e.target && e.target.id === 'devCode') { e.preventDefault(); H.devok(); return; }
+      if (e.key === 'Enter' && e.target && e.target.id === 'petIn') { e.preventDefault(); const b = $('#layer [data-a="petok"]'); if (b) b.click(); return; }
       if (e.key === 'Escape' && S.layer === 'free') { closeLayer(); return; }
       if (e.key === 'Escape' && S.sheet) { setSheet(false); }
     });

@@ -1,5 +1,5 @@
-// LifePPF 0.4.2 : cache hors ligne. Fabrication 20261127-042640 (change à chaque fois, pour que les mises à jour arrivent).
-const VERSION = 'lifeppf-20261127-042640';
+// LifePPF 0.4.3 : cache hors ligne. Fabrication 20261129-013947 (change à chaque fois, pour que les mises à jour arrivent).
+const VERSION = 'lifeppf-20261129-013947';
 const FONTS = 'lifeppf-fonts';
 const SHELL = [
   './',
@@ -9,20 +9,20 @@ const SHELL = [
   './icons/icon-512.png?v=1',
   './icons/icon-maskable-512.png?v=1',
   './icons/apple-touch-icon.png?v=1',
-  './js/util.js?v=0.4.2',
-  './js/data.js?v=0.4.2',
-  './js/content.js?v=0.4.2',
-  './js/game.js?v=0.4.2',
-  './js/mots.js?v=0.4.2',
-  './js/actions.js?v=0.4.2',
-  './js/events.js?v=0.4.2',
-  './js/qte.js?v=0.4.2',
-  './art/perso/manifest.js?v=0.4.2',
-  './js/portrait.js?v=0.4.2',
-  './js/audio.js?v=0.4.2',
-  './js/ui.js?v=0.4.2',
-  './js/sync.js?v=0.4.2',
-  './js/main.js?v=0.4.2'
+  './js/util.js?v=0.4.3',
+  './js/data.js?v=0.4.3',
+  './js/content.js?v=0.4.3',
+  './js/game.js?v=0.4.3',
+  './js/mots.js?v=0.4.3',
+  './js/actions.js?v=0.4.3',
+  './js/events.js?v=0.4.3',
+  './js/qte.js?v=0.4.3',
+  './art/perso/manifest.js?v=0.4.3',
+  './js/portrait.js?v=0.4.3',
+  './js/audio.js?v=0.4.3',
+  './js/ui.js?v=0.4.3',
+  './js/sync.js?v=0.4.3',
+  './js/main.js?v=0.4.3'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

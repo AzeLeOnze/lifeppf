@@ -1,5 +1,9 @@
 # LifePPF — notes de version
 
+## 0.4.3 — 29 novembre 2026
+- **Animaux** : plus de nom de famille, et tu choisis leur prénom à l'adoption (avec un dé pour une idée). Tu peux aussi les renommer depuis leur fiche.
+- **La Flemme** : École de la Flemme (sans le bac), Université de la Flemme et Doctorat de la Flemme (thèse jamais commencée). Métier Flemmard·e pro, de Faignant·e à Patron·ne indépendant·e de la Flemme. Tout y est inversé : la nonchalance aide, la discipline et l'ambition gênent, glander fait monter ta performance et travailler dur la fait baisser. Faire la sieste en amphi fait monter ta moyenne. 4 événements dédiés et un succès « Majesté de la Flemme ».
+
 ## 0.4.2 — 27 novembre 2026
 - **Tes mots plus discrets** : une question au plus tous les deux ans, et tes phrases reviennent environ deux fois moins souvent (jamais l'année d'une question). Tes créations passent un peu moins souvent à l'affiche.
 - **Garder tes phrases d'une vie à l'autre** : à la fin d'une vie (nouvelle vie ou continuer avec un enfant), le jeu demande si tu veux garder tes phrases : Oui, Non ou Toujours oui (la question n'est alors plus posée). Réglable dans le menu : demander, toujours, jamais.

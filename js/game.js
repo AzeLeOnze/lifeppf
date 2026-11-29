@@ -20,6 +20,8 @@
     const a = S.account;
     a.ach = a.ach || {}; a.lives = a.lives || []; a.opts = Object.assign({}, OPTS, a.opts || {});
     a.xp = a.xp || 0; a.lvl = a.lvl || 1; a.born = a.born || 0;
+    // les animaux n'ont pas de nom de famille (anciennes sauvegardes)
+    if (S.life && S.life.people) S.life.people.forEach(function (p) { if (p.rel === 'pet') p.last = ''; });
   };
   G.S = function () { return S; };
   G.L = function () { return S && S.life; };
@@ -66,7 +68,7 @@
     const p = {
       id: ++l.nid, rel: o.rel, sex: sex,
       first: o.first || D.firstName(sex, l.year - age),
-      last: o.last || L.pick(D.LAST),
+      last: o.last != null ? o.last : L.pick(D.LAST),
       age: age, rq: o.rq != null ? o.rq : L.ri(40, 65), alive: true,
       look: o.look || D.look(), nt: o.nt || L.pick(D.NPC_TRAITS), job: o.job || null, met: l.me.age
     };
@@ -689,6 +691,7 @@
       if (d.id === 'politique') G.ach('president');
     }
     if (d.id === 'astronaute' && j.lvl >= 1) G.ach('astronaute');
+    if (d.id === 'flemmard' && j.lvl === d.lv.length - 1) G.ach('flemme');
     return true;
   };
   G.retire = function () {
@@ -1136,6 +1139,8 @@
     if (G.is('discipline')) pass += 0.06;
     if (G.is('ambitieux')) pass += 0.04;
     if (G.is('nonchalant')) pass -= 0.05;
+    // à l'école de la Flemme, tout est inversé : la nonchalance est un atout, la discipline un handicap
+    if (f.lazy) pass += (G.is('nonchalant') ? 0.25 : 0) - (G.is('discipline') ? 0.16 : 0) - (G.is('ambitieux') ? 0.1 : 0);
     pass = clamp(pass, 0.08, 0.98);
     if (L.chance(pass)) {
       if (s.y >= f.yrs) return graduate(l, f, s);
@@ -1172,7 +1177,7 @@
     const l = S.life;
     const bacD = l.dip.filter(function (d) { return d.bac; })[0];
     const prof = bacD ? bacD.fil : null;
-    if (f.lvl > 1 && !bacD) return { p: 0, why: 'Il faut le bac' };
+    if (f.lvl > 1 && !bacD && !f.nobac) return { p: 0, why: 'Il faut le bac' };
     if (f.yr && (l.year < f.yr[0] || l.year > f.yr[1])) return { p: 0, why: 'N’existe pas encore' };
     if (f.req && f.req.length && f.req.indexOf(prof) < 0) return { p: 0, why: 'Bac non adapté' };
     if (f.min) { for (const k in f.min) if (l.sk[k] < f.min[k]) return { p: 0, why: D.skillName(k) + ' ' + f.min[k] + ' requis' }; }
@@ -1706,6 +1711,7 @@
     if (G.is('ambitieux')) dp += 4;
     if (G.is('nonchalant')) dp -= 4;
     if (G.is('rebelle')) dp -= 2;
+    if (d.lazy) dp += (G.is('nonchalant') ? 8 : 0) - (G.is('discipline') ? 10 : 0) - (G.is('ambitieux') ? 8 : 0);
     if (G.is('creatif') && (d.cat === 'star' || ['archi', 'designer', 'gamedesign', 'realisateur', 'chef'].indexOf(d.id) >= 0)) dp += 4;
     if (l.st.b < 25) dp -= 5;
     if (l.st.h < 25) dp -= 5;

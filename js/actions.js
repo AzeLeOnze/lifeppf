@@ -1156,12 +1156,16 @@
     run: function () { const l = G.L(); l.flags.revBac = l.year; return R('Fiches, annales, café. Tu révises le bac comme jamais.', { g: 0.6, b: -2 }); }
   });
   // études supérieures
-  def('sup', { id: 'reviser', n: 'Réviser les partiels', age: 16, lone: 1, run: function () { return R('Tu passes tes nuits à la bibliothèque universitaire. Tu connais le prénom du gardien.', { g: L.rand(1, 2), b: -1 }); } });
+  const lazySchool = function () { const s = G.L().edu.sup; return !!(s && D.sup(s.id) && D.sup(s.id).lazy); };
+  const lazyJob = function () { const j = G.L().job; return !!(j && D.job(j.id).lazy); };
+  def('sup', { id: 'reviser', n: 'Réviser les partiels', age: 16, lone: 1, run: function () { if (lazySchool()) return R('Tu révises. Scandale à l’école de la Flemme : on te soupçonne de vouloir réussir.', { g: -1, b: -2 }, { k: 'bad' }); return R('Tu passes tes nuits à la bibliothèque universitaire. Tu connais le prénom du gardien.', { g: L.rand(1, 2), b: -1 }); } });
+  def('sup', { id: 'sieste', n: 'Faire la sieste en amphi', d: 'Moyenne ↑ (ici, c’est au programme)', age: 16, lone: 1, show: lazySchool, run: function () { return R(L.pick(['Tu dors pendant tout le cours magistral. Le professeur salue ta régularité.', 'Sieste de trois heures en amphi, avec oreiller. Tu obtiens la mention « exemplaire ».', 'Tu t’endors avant même le début du cours. Le jury parle d’un talent naturel.']), { g: L.rand(1, 2), b: 2, h: 1 }, { k: 'good' }); } });
   def('sup', { id: 'fete', n: 'Faire la fête', age: 16, run: function () { return R('Soirée étudiante légendaire. Tu te réveilles avec un cône de chantier dans les bras.', { g: -0.8, s: 4, b: 3, h: -1, acts: 1 }); } });
   def('sup', { id: 'amphi', n: 'Sécher les amphis', age: 16, lone: 1, run: function () { return R('Tu sèches l’amphi. Tu récupéreras les cours. Peut-être.', { g: -1.2, b: 2, tr: { nonchalant: 1 } }); } });
   // travail
-  def('work', { id: 'bosser', n: 'Travailler plus dur', d: 'Performance ↑, santé ↓', age: 14, run: function () { return R(L.pick(['Tu restes tard au travail tous les soirs. Le vigile te dit bonsoir par ton prénom.', 'Tu donnes tout au boulot cette année. Ta plante verte, elle, meurt de solitude.']), { perf: L.ri(8, 14), h: -2, b: -1 }, { yf: { hard: 1 } }); } });
-  def('work', { id: 'glander', n: 'Glander au travail', d: 'Bonheur ↑, performance ↓', age: 14, run: function () { return R('Tu passes tes journées à regarder des vidéos de chats en faisant semblant de lire des tableaux.', { perf: -L.ri(8, 14), b: 3 }); } });
+  def('work', { id: 'bosser', n: 'Travailler plus dur', d: 'Performance ↑, santé ↓', age: 14, run: function () { return R(L.pick(['Tu restes tard au travail tous les soirs. Le vigile te dit bonsoir par ton prénom.', 'Tu donnes tout au boulot cette année. Ta plante verte, elle, meurt de solitude.']), { perf: L.ri(8, 14), h: -2, b: -1 }, { yf: { hard: 1 } }); }, if: function () { return lazyJob() ? false : true; } });
+  def('work', { id: 'bosserF', n: 'Travailler plus dur', d: 'Mal vu chez les flemmards', age: 14, show: lazyJob, run: function () { return R('Tu travailles dur toute l’année. Ton chef de la Flemme te convoque : « On n’est pas là pour ça. »', { perf: -L.ri(8, 14), b: -2 }, { k: 'bad' }); } });
+  def('work', { id: 'glander', n: 'Glander au travail', d: function () { return lazyJob() ? 'Ici, c’est ton travail : performance ↑' : 'Bonheur ↑, performance ↓'; }, age: 14, run: function () { if (lazyJob()) return R(L.pick(['Tu glandes avec un professionnalisme rare. Ton chef de la Flemme est impressionné, mais trop fatigué pour le dire.', 'Une année entière en pantoufles, sans lever le petit doigt. Évaluation annuelle : excellent.']), { perf: L.ri(8, 14), b: 3 }, { k: 'good' }); return R('Tu passes tes journées à regarder des vidéos de chats en faisant semblant de lire des tableaux.', { perf: -L.ri(8, 14), b: 3 }); } });
   def('work', {
     id: 'heuressup', n: 'Faire des heures sup', d: 'Argent ↑, santé ↓', age: 14,
     run: function (c) { const v = Math.round(G.salary() * 0.08 / 10) * 10; c.v.m = L.money(v); return R('Heures sup tous les samedis. Ça paie : {m}.', { m: v, perf: 4, h: -3, b: -1 }, { yf: { hard: 1 } }); }
@@ -1341,12 +1345,13 @@
     if (G.apLeft() <= 0) return A.NOTIME;
     return '';
   };
-  A.adopt = function (id) {
+  A.adopt = function (id, name) {
     if (A.petWhy(id) !== '') return null;
     const d = D.pet(id);
     G.spend();
     G.mark('pet');
-    const p = G.adopt(id);
+    const nm = String(name || '').replace(/[<>{}\[\]|@]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    const p = G.adopt(id, nm ? L.cap(nm) : undefined);
     const c = G.ctx({ x: p }); c.v = { n: d.n.toLowerCase() };
     const o = G.say('Tu adoptes {x.n} ({n}). Coup de foudre immédiat.', { m: -d.price, b: 6 }, c, 'good');
     o.title = 'Adoption';

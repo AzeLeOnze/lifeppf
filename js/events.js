@@ -429,6 +429,12 @@
       { l: 'Rester chez toi', t: 'Tu écoutes les concerts depuis ta fenêtre. C’est presque pareil.', fx: { b: -1 } }
     ]
   });
+  // la Flemme
+  const flemmard = function (c, l) { return !!l.job && l.job.id === 'flemmard'; };
+  ev({ id: 'flemme-cafe', a: [18, 80], cat: 'travail', if: flemmard, t: 'Record personnel : une pause café de six heures. Ton chef de la Flemme t’applaudit, assis.', fx: { b: 3, perf: 5 } });
+  ev({ id: 'flemme-reunion', a: [18, 80], cat: 'travail', if: flemmard, t: 'La réunion d’équipe est annulée « par manque de motivation ». Tout le monde est soulagé, surtout l’organisateur.', fx: { b: 2 } });
+  ev({ id: 'flemme-seminaire', a: [18, 80], cat: 'travail', if: flemmard, t: 'Séminaire annuel de la Flemme : trois jours dans un hamac, avec un atelier « Comment remettre à demain ». Tu y vas en pyjama.', fx: { b: 4, h: 1 } });
+  ev({ id: 'flemme-diplome', a: [18, 45], once: 1, cat: 'vie', if: function (c, l) { return l.dip.some(function (d) { return /^flemme-/.test(d.id); }); }, t: 'Tu voulais accrocher ton diplôme de la Flemme au mur. Finalement, tu le poses contre le mur. Accrocher, c’est fatigant.', fx: { b: 2 } });
   ev({ id: 'panne', a: [18, 80], cat: 'argent', if: function (c, l) { return l.items.some(function (x) { return /voiture|sportive|volante/.test(x.id); }); }, t: 'Ta voiture tombe en panne sur l’autoroute. Le dépanneur te facture 380 € et un sermon.', fx: { m: -380, b: -2 } });
   ev({
     id: 'voisin', a: [18, 85], cat: 'vie', if: alone, mk: { x: 'adult' }, h: 'Le voisin du dessus', t: 'Ton voisin du dessus, {x.n}, fait du trampoline à 3 h du matin. Tous les soirs.', q: 'Que fais-tu ?',
