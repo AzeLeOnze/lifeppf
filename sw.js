@@ -1,5 +1,5 @@
-// LifePPF 0.4.3 : cache hors ligne. Fabrication 20261129-013947 (change à chaque fois, pour que les mises à jour arrivent).
-const VERSION = 'lifeppf-20261129-013947';
+// LifePPF 0.4.3 : cache hors ligne. Fabrication 20261201-044957 (change à chaque fois, pour que les mises à jour arrivent).
+const VERSION = 'lifeppf-20261201-044957';
 const FONTS = 'lifeppf-fonts';
 const SHELL = [
   './',
@@ -28,8 +28,9 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
+  // Ne supprime que les caches de LifePPF : les autres jeux d'azeleonze.github.io partagent le même stockage.
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== FONTS).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.indexOf('lifeppf-') === 0 && k !== VERSION && k !== FONTS).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
